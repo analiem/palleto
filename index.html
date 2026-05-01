@@ -4,549 +4,795 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Paletto — Color Palette Generator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&family=DM+Mono&display=swap" rel="stylesheet" />
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg: #0f0f0d; --bg2: #181816; --bg3: #222220;
-  --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.16);
+  --bg: #0f0f0d; --bg2: #161614; --bg3: #1e1e1c; --bg4: #262624;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.14);
   --text: #f0ede6; --text2: #9e9b94; --text3: #5a5855;
-  --radius: 12px; --radius-sm: 8px;
+  --green: #2d6a2d; --green-text: #7fcf7f;
+  --r: 12px; --rs: 8px;
 }
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; font-size: 15px; line-height: 1.6; display: flex; flex-direction: column; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; font-size: 15px; display: flex; flex-direction: column; }
 
-header { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 2.5rem; border-bottom: 1px solid var(--border); }
-.logo { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--text); }
-.logo span { color: #FF2800; }
-.header-tag { font-size: 11px; letter-spacing: 0.1em; color: var(--text3); text-transform: uppercase; }
+/* HEADER */
+header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 10; }
+.logo { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--text); }
+.logo em { color: #FF2800; font-style: normal; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.saved-count-badge { font-size: 11px; background: var(--bg3); border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; color: var(--text2); }
 
-main { max-width: 900px; width: 100%; margin: 0 auto; padding: 3rem 2rem 4rem; flex: 1; }
-.hero-title { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
-.hero-sub { color: var(--text2); font-size: 15px; margin-bottom: 2.5rem; }
+/* MAIN */
+main { max-width: 960px; width: 100%; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; flex: 1; }
 
-.input-section { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 2rem; }
-.color-input-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+/* INPUT BAR */
+.input-bar { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 14px; margin-bottom: 1rem; }
+.color-pick { width: 44px; height: 44px; border-radius: var(--rs); border: 2px solid var(--border2); padding: 0; background: none; overflow: hidden; cursor: pointer; flex-shrink: 0; }
+.color-pick::-webkit-color-swatch-wrapper { padding: 0; }
+.color-pick::-webkit-color-swatch { border: none; }
+.hex-wrap { position: relative; flex: 1; }
+.hex-pre { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-family: 'DM Mono', monospace; font-size: 14px; pointer-events: none; }
+.hex-in { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--rs); color: var(--text); font-family: 'DM Mono', monospace; font-size: 17px; padding: 11px 12px 11px 26px; letter-spacing: 0.05em; text-transform: uppercase; transition: border-color 0.2s; }
+.hex-in:focus { outline: none; border-color: var(--border2); }
+.mood-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.mpill { font-size: 11px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; white-space: nowrap; }
+.mpill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-.color-swatch-input { width: 56px; height: 56px; border-radius: var(--radius-sm); border: 2px solid var(--border2); cursor: pointer; padding: 0; background: none; overflow: hidden; flex-shrink: 0; }
-.color-swatch-input::-webkit-color-swatch-wrapper { padding: 0; }
-.color-swatch-input::-webkit-color-swatch { border: none; border-radius: 6px; }
+/* ACTION ROW */
+.action-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 2rem; flex-wrap: wrap; }
+.btn-generate { background: var(--text); color: var(--bg); border: none; border-radius: var(--rs); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 11px 22px; cursor: pointer; transition: opacity 0.2s, transform 0.1s; white-space: nowrap; }
+.btn-generate:hover { opacity: 0.85; }
+.btn-generate:active { transform: scale(0.97); }
+.btn-generate.loading { opacity: 0.45; pointer-events: none; }
+.btn-shuffle { background: transparent; color: var(--text2); border: 1px solid var(--border2); border-radius: var(--rs); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 11px 18px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.btn-shuffle:hover { background: var(--bg3); color: var(--text); }
+.btn-shuffle:active { transform: scale(0.97); }
+.btn-shuffle:disabled { opacity: 0.3; pointer-events: none; }
+.action-hint { font-size: 12px; color: var(--text3); margin-left: auto; }
 
-.hex-input-wrap { flex: 1; position: relative; }
-.hex-prefix { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text3); font-family: 'DM Mono', monospace; font-size: 15px; pointer-events: none; }
-.hex-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Mono', monospace; font-size: 18px; padding: 14px 14px 14px 30px; letter-spacing: 0.06em; transition: border-color 0.2s; text-transform: uppercase; }
-.hex-input:focus { outline: none; border-color: var(--border2); }
+/* PALETTE GRID */
+.palettes-grid { display: flex; flex-direction: column; gap: 12px; }
 
-.generate-btn { background: var(--text); color: var(--bg); border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 0 1.5rem; height: 56px; cursor: pointer; white-space: nowrap; transition: opacity 0.2s, transform 0.1s; flex-shrink: 0; }
-.generate-btn:hover { opacity: 0.85; }
-.generate-btn:active { transform: scale(0.97); }
-.generate-btn.loading { opacity: 0.5; pointer-events: none; }
+/* PALETTE CARD */
+.pcard {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.15s;
+  cursor: pointer;
+  position: relative;
+}
+.pcard:hover { border-color: var(--border2); transform: translateY(-1px); }
+.pcard.selected { border-color: rgba(255,255,255,0.45); }
+.pcard.selected .pcard-select-btn { background: var(--text); color: var(--bg); }
 
-.mode-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.mode-label { font-size: 12px; color: var(--text3); }
-.mode-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-.mode-pill { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
-.mode-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.pcard-top { display: flex; height: 76px; }
+.swatch { flex: 1; position: relative; transition: flex 0.22s cubic-bezier(0.4,0,0.2,1); overflow: hidden; display: flex; align-items: flex-end; padding: 6px; }
+.swatch:hover { flex: 2; }
+.swatch-hex { font-family: 'DM Mono', monospace; font-size: 9px; opacity: 0; transition: opacity 0.18s; padding: 2px 5px; border-radius: 3px; background: rgba(0,0,0,0.28); }
+.swatch:hover .swatch-hex { opacity: 1; }
+.swatch-copy-flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: white; background: rgba(0,0,0,0.38); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.swatch-copy-flash.show { opacity: 1; }
 
-.palette-section { margin-bottom: 2rem; }
-.palette-name-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
-.palette-name { font-family: 'DM Serif Display', serif; font-size: 1.4rem; }
-.palette-mood { font-size: 12px; color: var(--text3); }
+.pcard-bottom { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; gap: 10px; border-top: 1px solid var(--border); }
+.pcard-info { min-width: 0; }
+.pcard-name { font-family: 'DM Serif Display', serif; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.pcard-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.pcard-copy-btn, .pcard-select-btn, .pcard-save-btn {
+  font-size: 11px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border2);
+  background: transparent; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s; white-space: nowrap;
+}
+.pcard-copy-btn:hover { background: var(--bg4); color: var(--text); }
+.pcard-select-btn { border-color: rgba(255,255,255,0.25); color: var(--text); }
+.pcard-select-btn:hover { background: var(--bg4); }
+.pcard-save-btn.saved { background: var(--green); color: var(--green-text); border-color: #3a7a3a; }
+.pcard-save-btn:hover { background: var(--bg4); color: var(--text); }
 
-.swatches-row { display: flex; border-radius: var(--radius); overflow: hidden; height: 100px; border: 1px solid var(--border); margin-bottom: 1rem; }
-.swatch-block { flex: 1; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; transition: flex 0.25s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden; }
-.swatch-block:hover { flex: 1.8; }
-.swatch-hex { font-family: 'DM Mono', monospace; font-size: 10px; opacity: 0; transition: opacity 0.2s; padding: 3px 6px; border-radius: 4px; background: rgba(0,0,0,0.3); width: fit-content; }
-.swatch-block:hover .swatch-hex { opacity: 1; }
-.copy-flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); font-size: 12px; font-weight: 500; color: white; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-.copy-flash.show { opacity: 1; }
+/* SELECTED DETAIL */
+.selected-detail {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.selected-detail.hidden { display: none; }
+.sd-header { padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.sd-label { font-size: 11px; color: var(--text3); letter-spacing: 0.07em; text-transform: uppercase; }
+.sd-name { font-family: 'DM Serif Display', serif; font-size: 1.2rem; }
+.sd-explain { font-size: 13px; color: var(--text2); line-height: 1.7; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--border); }
+.sd-preview-tabs { display: flex; gap: 6px; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--border); }
+.sd-tab { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.sd-tab.active { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+.sd-preview { padding: 1.25rem; }
+.sd-actions { display: flex; gap: 8px; padding: 0.875rem 1.25rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.sd-action-btn { font-size: 12px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.sd-action-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+.sd-save-btn { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
+.sd-save-btn:hover { opacity: 0.85; }
+.sd-save-btn.saved { background: var(--green); color: var(--green-text); border-color: #3a7a3a; }
 
-.action-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.action-btn { font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
-.action-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
-.saved-badge { background: #1a3a1a !important; color: #6fcf6f !important; border-color: #2a5a2a !important; }
+/* COMPONENT MOCKUP */
+.mc { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; border-radius: var(--rs); }
+.mc-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mc-lbl { font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.45; margin-bottom: 6px; font-family: 'DM Sans', sans-serif; }
+.mc-btn { padding: 7px 16px; border-radius: 7px; font-size: 12px; font-weight: 500; border: none; cursor: default; font-family: 'DM Sans', sans-serif; }
+.mc-badge { padding: 3px 10px; border-radius: 99px; font-size: 10px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+.mc-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.mc-card { border-radius: 8px; padding: 12px; }
+.mc-card-l { font-size: 10px; opacity: 0.6; margin-bottom: 2px; }
+.mc-card-v { font-size: 18px; font-weight: 500; font-family: 'DM Serif Display', serif; }
 
-.ai-explain { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 2rem; font-size: 13px; color: var(--text2); line-height: 1.7; }
-
-.preview-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-.preview-label { font-size: 12px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
-.preview-toggle { display: flex; gap: 6px; }
-.toggle-btn { font-size: 12px; padding: 5px 14px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
-.toggle-btn.active { background: var(--bg3); color: var(--text); border-color: var(--border2); }
-.preview-box { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-
-/* Component mockup */
-.mockup-components { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
-.mc-section-title { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; opacity: 0.5; font-family: 'DM Sans', sans-serif; }
-.mc-buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.mc-btn { padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; border: none; cursor: default; font-family: 'DM Sans', sans-serif; }
-.mc-badges { display: flex; gap: 6px; flex-wrap: wrap; }
-.mc-badge { padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
-.mc-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
-.mc-card { border-radius: 10px; padding: 14px; }
-.mc-card-label { font-size: 10px; opacity: 0.65; margin-bottom: 2px; font-family: 'DM Sans', sans-serif; }
-.mc-card-val { font-size: 20px; font-weight: 500; font-family: 'DM Serif Display', serif; }
-.mc-input-row { display: flex; gap: 8px; }
-.mc-input { flex: 1; padding: 9px 12px; border-radius: 8px; border: 1.5px solid; font-size: 13px; font-family: 'DM Sans', sans-serif; }
-.mc-nav { display: flex; align-items: center; padding: 10px 14px; border-radius: 8px; gap: 4px; }
-.mc-nav-logo { font-size: 13px; font-weight: 600; font-family: 'DM Serif Display', serif; margin-right: 8px; }
-.mc-nav-link { font-size: 11px; opacity: 0.55; margin-left: 10px; font-family: 'DM Sans', sans-serif; }
-
-/* Landing mockup */
-.mockup-landing { background: white; font-family: 'DM Sans', sans-serif; }
-.ml-nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid rgba(0,0,0,0.07); }
-.ml-logo { font-size: 15px; font-weight: 700; font-family: 'DM Serif Display', serif; }
-.ml-links { display: flex; gap: 16px; }
-.ml-link { font-size: 12px; color: #888; }
-.ml-hero { padding: 40px 24px 28px; border-bottom: 1px solid rgba(0,0,0,0.07); }
-.ml-pill { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 500; margin-bottom: 14px; }
-.ml-h1 { font-family: 'DM Serif Display', serif; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.15; margin-bottom: 10px; color: #111; }
-.ml-sub { font-size: 13px; color: #666; margin-bottom: 18px; line-height: 1.6; max-width: 480px; }
-.ml-btns { display: flex; gap: 10px; }
-.ml-btn { padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; border: none; cursor: default; font-family: 'DM Sans', sans-serif; }
-.ml-features { display: grid; grid-template-columns: repeat(3,1fr); }
-.ml-feat { padding: 18px 22px; border-right: 1px solid rgba(0,0,0,0.07); }
+/* LANDING MOCKUP */
+.ml { border-radius: var(--rs); overflow: hidden; font-family: 'DM Sans', sans-serif; }
+.ml-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+.ml-logo { font-size: 14px; font-weight: 700; font-family: 'DM Serif Display', serif; }
+.ml-links { display: flex; gap: 14px; }
+.ml-lnk { font-size: 11px; color: #888; }
+.ml-hero { padding: 36px 20px 24px; }
+.ml-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 10px; font-weight: 500; margin-bottom: 12px; }
+.ml-h1 { font-family: 'DM Serif Display', serif; font-size: clamp(1.3rem, 2.5vw, 1.8rem); line-height: 1.15; margin-bottom: 8px; color: #111; }
+.ml-sub { font-size: 12px; color: #666; margin-bottom: 16px; line-height: 1.6; }
+.ml-btns { display: flex; gap: 8px; }
+.ml-btn { padding: 8px 18px; border-radius: 7px; font-size: 12px; font-weight: 500; border: none; cursor: default; font-family: 'DM Sans', sans-serif; }
+.ml-feats { display: grid; grid-template-columns: repeat(3,1fr); }
+.ml-feat { padding: 16px 20px; border-right: 1px solid rgba(0,0,0,0.07); }
 .ml-feat:last-child { border-right: none; }
-.ml-feat-dot { width: 26px; height: 26px; border-radius: 6px; margin-bottom: 8px; }
-.ml-feat-title { font-size: 13px; font-weight: 500; color: #111; margin-bottom: 3px; }
-.ml-feat-desc { font-size: 11px; color: #888; line-height: 1.5; }
+.ml-dot { width: 22px; height: 22px; border-radius: 5px; margin-bottom: 7px; }
+.ml-ft { font-size: 12px; font-weight: 500; color: #111; margin-bottom: 2px; }
+.ml-fd { font-size: 10px; color: #888; line-height: 1.5; }
 
-/* Saved */
+/* SAVED SECTION */
 .saved-section { margin-top: 3rem; }
-.saved-title { font-size: 12px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
+.saved-hdr { font-size: 11px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
 .saved-grid { display: flex; flex-direction: column; gap: 8px; }
-.saved-item { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; cursor: pointer; transition: border-color 0.15s; }
+.saved-item { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--rs); padding: 9px 13px; cursor: pointer; transition: border-color 0.15s; }
 .saved-item:hover { border-color: var(--border2); }
-.saved-item-swatches { display: flex; border-radius: 4px; overflow: hidden; height: 28px; width: 100px; flex-shrink: 0; }
-.saved-item-swatch { flex: 1; }
-.saved-item-name { font-size: 13px; flex: 1; }
-.saved-item-del { font-size: 11px; color: var(--text3); background: transparent; border: none; cursor: pointer; padding: 4px 8px; font-family: 'DM Sans', sans-serif; transition: color 0.15s; }
-.saved-item-del:hover { color: #ff6b6b; }
-.empty-saved { font-size: 13px; color: var(--text3); text-align: center; padding: 2rem; border: 1px dashed var(--border); border-radius: var(--radius-sm); line-height: 1.8; }
+.saved-swatches { display: flex; border-radius: 4px; overflow: hidden; height: 26px; width: 90px; flex-shrink: 0; }
+.saved-sw { flex: 1; }
+.saved-name { font-size: 13px; flex: 1; }
+.saved-del { font-size: 11px; color: var(--text3); background: transparent; border: none; cursor: pointer; padding: 4px 8px; font-family: 'DM Sans', sans-serif; transition: color 0.15s; }
+.saved-del:hover { color: #ff6b6b; }
+.saved-empty { font-size: 13px; color: var(--text3); text-align: center; padding: 2rem; border: 1px dashed var(--border); border-radius: var(--rs); line-height: 1.8; }
 
-/* Footer */
-footer { border-top: 1px solid var(--border); padding: 1.25rem 2.5rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .footer-logo { font-family: 'DM Serif Display', serif; font-size: 14px; color: var(--text2); }
-.footer-logo span { color: #FF2800; }
+.footer-logo em { color: #FF2800; font-style: normal; }
 .footer-sep { color: var(--text3); font-size: 13px; }
-.footer-link { font-size: 13px; color: var(--text2); text-decoration: none; border-bottom: 1px solid var(--border2); padding-bottom: 1px; transition: color 0.15s; font-family: 'DM Sans', sans-serif; }
-.footer-link:hover { color: var(--text); }
+.footer-lnk { font-size: 13px; color: var(--text2); text-decoration: none; border-bottom: 1px solid var(--border2); padding-bottom: 1px; transition: color 0.15s; }
+.footer-lnk:hover { color: var(--text); }
 
-.toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); font-size: 13px; font-weight: 500; padding: 10px 20px; border-radius: 99px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+/* TOAST */
+.toast { position: fixed; bottom: 1.75rem; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--text); color: var(--bg); font-size: 13px; font-weight: 500; padding: 9px 18px; border-radius: 99px; opacity: 0; transition: all 0.28s; pointer-events: none; z-index: 999; white-space: nowrap; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.result-area { transition: opacity 0.3s; }
-.result-area.faded { opacity: 0.3; pointer-events: none; }
 
-@media (max-width: 600px) {
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 4rem 2rem; color: var(--text3); }
+.empty-state p { font-size: 14px; line-height: 1.7; }
+
+@media (max-width: 640px) {
   header { padding: 1rem 1.25rem; }
-  main { padding: 2rem 1.25rem 3rem; }
-  .color-input-row { flex-wrap: wrap; }
-  .generate-btn { width: 100%; }
-  .mc-cards { grid-template-columns: repeat(2,1fr); }
-  .ml-features { grid-template-columns: 1fr; }
+  main { padding: 1.5rem 1rem 4rem; }
+  .input-bar { flex-wrap: wrap; }
+  .mood-pills { order: 3; }
+  .ml-feats { grid-template-columns: 1fr; }
   .ml-feat { border-right: none; border-bottom: 1px solid rgba(0,0,0,0.07); }
-  footer { padding: 1rem 1.25rem; flex-wrap: wrap; }
+  .mc-cards { grid-template-columns: repeat(2,1fr); }
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">Paletto<span>.</span></div>
-  <div class="header-tag">Color Palette Generator</div>
+  <div class="logo">Paletto<em>.</em></div>
+  <div class="header-right">
+    <span class="saved-count-badge" id="savedCountBadge">0 tersimpan</span>
+  </div>
 </header>
 
 <main>
-  <h1 class="hero-title">Warna apapun jadi<br>pallet yang indah.</h1>
-  <p class="hero-sub">Masukkan warna favoritmu, pilih mood, dan dapatkan 5 warna yang serasi.</p>
-
-  <div class="input-section">
-    <div class="color-input-row">
-      <input type="color" class="color-swatch-input" id="colorPicker" value="#FF2800" />
-      <div class="hex-input-wrap">
-        <span class="hex-prefix">#</span>
-        <input type="text" class="hex-input" id="hexInput" value="FF2800" maxlength="6" placeholder="FF2800" />
-      </div>
-      <button class="generate-btn" id="generateBtn" onclick="generate()">Generate &rarr;</button>
+  <div class="input-bar">
+    <input type="color" class="color-pick" id="colorPicker" value="#FF2800" />
+    <div class="hex-wrap">
+      <span class="hex-pre">#</span>
+      <input type="text" class="hex-in" id="hexInput" value="FF2800" maxlength="6" />
     </div>
-    <div class="mode-row">
-      <span class="mode-label">Mood warna</span>
-      <div class="mode-pills">
-        <button class="mode-pill active" data-mood="auto" onclick="setMood(this)">Auto</button>
-        <button class="mode-pill" data-mood="vibrant" onclick="setMood(this)">Vibrant</button>
-        <button class="mode-pill" data-mood="pastel" onclick="setMood(this)">Pastel</button>
-        <button class="mode-pill" data-mood="dark" onclick="setMood(this)">Dark</button>
-        <button class="mode-pill" data-mood="earthy" onclick="setMood(this)">Earthy</button>
-      </div>
+    <div class="mood-pills" id="moodPills">
+      <button class="mpill active" data-mood="auto">Auto</button>
+      <button class="mpill" data-mood="vibrant">Vibrant</button>
+      <button class="mpill" data-mood="pastel">Pastel</button>
+      <button class="mpill" data-mood="dark">Dark</button>
+      <button class="mpill" data-mood="earthy">Earthy</button>
     </div>
   </div>
 
-  <div class="result-area" id="resultArea">
-    <div class="palette-section">
-      <div class="palette-name-row">
-        <span class="palette-name" id="paletteName">Fiery Dusk</span>
-        <span class="palette-mood" id="paletteMood">Bold &amp; Energetic &middot; Complementary</span>
+  <div class="action-bar">
+    <button class="btn-generate" id="generateBtn" onclick="generateAll()">Generate 5 pallet &rarr;</button>
+    <button class="btn-shuffle" id="shuffleBtn" onclick="shuffleAll()" disabled>Acak ulang</button>
+    <span class="action-hint" id="actionHint">Masukkan warna lalu generate</span>
+  </div>
+
+  <!-- SELECTED DETAIL -->
+  <div class="selected-detail hidden" id="selectedDetail">
+    <div class="sd-header">
+      <div>
+        <div class="sd-label">Pallet dipilih</div>
+        <div class="sd-name" id="sdName">—</div>
       </div>
-      <div class="swatches-row" id="swatchesRow"></div>
-      <div class="action-row">
-        <button class="action-btn" onclick="copyCss()">Copy CSS variables</button>
-        <button class="action-btn" onclick="copyHexAll()">Copy semua HEX</button>
-        <button class="action-btn" onclick="exportPng()">Export PNG</button>
-        <button class="action-btn" id="saveBtn" onclick="savePalette()">Simpan pallet</button>
-      </div>
+      <span style="font-size:12px;color:var(--text3)" id="sdMeta">—</span>
     </div>
-
-    <div class="ai-explain" id="aiExplain">Pallet ini menggabungkan merah membara sebagai warna dominan dengan oranye, kuning keemasan, hitam pekat, dan putih — menciptakan kontras dramatis khas desain bold yang cocok untuk poster, branding energetik, dan tampilan sporty.</div>
-
-    <div class="preview-section">
-      <div class="preview-header">
-        <span class="preview-label">Preview mockup</span>
-        <div class="preview-toggle">
-          <button class="toggle-btn active" id="btnComp" onclick="switchPreview('components')">Komponen UI</button>
-          <button class="toggle-btn" id="btnLand" onclick="switchPreview('landing')">Landing page</button>
-        </div>
-      </div>
-      <div class="preview-box">
-        <div id="previewComponents"></div>
-        <div id="previewLanding" style="display:none"></div>
-      </div>
+    <div class="sd-explain" id="sdExplain"></div>
+    <div style="display:flex;gap:6px;padding:0.875rem 1.25rem;border-bottom:1px solid var(--border)">
+      <button class="sd-tab active" id="tabComp" onclick="switchTab('comp')">Komponen UI</button>
+      <button class="sd-tab" id="tabLand" onclick="switchTab('land')">Landing page</button>
+    </div>
+    <div class="sd-preview" id="sdPreview"></div>
+    <div class="sd-actions">
+      <button class="sd-action-btn" onclick="sdCopyCss()">Copy CSS</button>
+      <button class="sd-action-btn" onclick="sdCopyHex()">Copy HEX</button>
+      <button class="sd-action-btn" onclick="sdExportPng()">Export PNG</button>
+      <button class="sd-action-btn sd-save-btn" id="sdSaveBtn" onclick="sdSave()">Simpan pallet</button>
     </div>
   </div>
 
+  <!-- PALETTE CARDS -->
+  <div class="palettes-grid" id="palettesGrid">
+    <div class="empty-state"><p>Masukkan warna HEX di atas<br>lalu klik <strong>Generate 5 pallet</strong> untuk mulai.</p></div>
+  </div>
+
+  <!-- SAVED -->
   <div class="saved-section">
-    <div class="saved-title">Pallet tersimpan</div>
+    <div class="saved-hdr">Pallet tersimpan</div>
     <div class="saved-grid" id="savedGrid"></div>
   </div>
 </main>
 
 <footer>
-  <span class="footer-logo">Paletto<span>.</span></span>
+  <span class="footer-logo">Paletto<em>.</em></span>
   <span class="footer-sep">by</span>
-  <a href="https://dinodinostudio.vercel.app" target="_blank" rel="noopener" class="footer-link">dino-dino studio</a>
+  <a href="https://dinodinostudio.vercel.app" target="_blank" rel="noopener" class="footer-lnk">dino-dino studio</a>
 </footer>
-
 <div class="toast" id="toast"></div>
 <canvas id="exportCanvas" style="display:none"></canvas>
 
 <script>
-let currentPalette = ['#FF2800','#FF7043','#FFC107','#212121','#FFFFFF'];
-let currentName = 'Fiery Dusk';
-let currentMood = 'auto';
-let currentPreview = 'components';
-
-/* ─── COLOR MATH ─── */
+/* ═══════════════════════════════════
+   COLOR MATH
+═══════════════════════════════════ */
 function hexToHsl(hex) {
   var r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
-  var max=Math.max(r,g,b), min=Math.min(r,g,b), h, s, l=(max+min)/2;
-  if (max===min) { h=s=0; }
-  else {
-    var d=max-min;
-    s=l>0.5?d/(2-max-min):d/(max+min);
-    if (max===r) h=((g-b)/d+(g<b?6:0))/6;
-    else if (max===g) h=((b-r)/d+2)/6;
+  var max=Math.max(r,g,b), min=Math.min(r,g,b), h=0, s=0, l=(max+min)/2;
+  if (max!==min) {
+    var d=max-min; s=l>0.5?d/(2-max-min):d/(max+min);
+    if(max===r) h=((g-b)/d+(g<b?6:0))/6;
+    else if(max===g) h=((b-r)/d+2)/6;
     else h=((r-g)/d+4)/6;
   }
   return [h*360, s*100, l*100];
 }
-
-function hslToHex(h, s, l) {
-  h=((h%360)+360)%360;
-  s=Math.max(0,Math.min(100,s))/100;
-  l=Math.max(0,Math.min(100,l))/100;
-  var k=function(n){return(n+h/30)%12;};
-  var a=s*Math.min(l,1-l);
+function hslToHex(h,s,l) {
+  h=((h%360)+360)%360; s=Math.max(0,Math.min(100,s))/100; l=Math.max(0,Math.min(100,l))/100;
+  var k=function(n){return(n+h/30)%12;}, a=s*Math.min(l,1-l);
   var f=function(n){return l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));};
   var c=function(x){return Math.round(x*255).toString(16).padStart(2,'0');};
   return '#'+c(f(0))+c(f(8))+c(f(4));
 }
-
 function getTextColor(hex) {
-  var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
-  return (0.299*r+0.587*g+0.114*b)/255>0.55?'#111111':'#FFFFFF';
+  var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return (0.299*r+0.587*g+0.114*b)/255>0.55?'#111':'#fff';
+}
+function lightenHex(hex,amt) {
+  amt=amt||0.82;
+  var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return 'rgb('+Math.round(r+(255-r)*amt)+','+Math.round(g+(255-g)*amt)+','+Math.round(b+(255-b)*amt)+')';
 }
 
-function lighten(hex) {
-  var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
-  return 'rgb('+Math.round(r+(255-r)*0.82)+','+Math.round(g+(255-g)*0.82)+','+Math.round(b+(255-b)*0.82)+')';
+/* ═══════════════════════════════════
+   PALETTE GENERATION  (Coolors-style)
+   
+   Kunci agar warna cantik seperti Coolors:
+   1. Normalize input ke vivid range (S:65-90, L:50-65) dulu
+   2. Hue stepping pakai golden angle (137.5°) atau harmoni teori
+   3. Setiap slot punya "personality" lightness berbeda:
+      vivid | bright | light | muted | dark/near-white
+   4. Selalu ada warna terang (L>80) dan gelap (L<30) dalam satu pallet
+   5. Slight random jitter ±5-15° per hue agar tidak robotik
+═══════════════════════════════════ */
+
+var R = function(min,max){ return min+Math.random()*(max-min); };
+var J = function(v,amt){ return v+(Math.random()-0.5)*amt; }; // jitter
+
+/* --- Normalize ke vivid core --- */
+function vividize(h, s, l) {
+  /* Pastikan warna punya saturasi cukup dan lightness di sweet spot */
+  var ns = Math.max(s, 55) + R(0, 15);   // min S=55, boost random
+  ns = Math.min(ns, 95);
+  var nl = 45 + R(0, 20);                 // L antara 45-65 = vivid zone
+  /* Kalau input sudah sangat terang/gelap, respect sebagian */
+  if (l > 75) nl = 60 + R(0, 15);        // pastel input → sedikit lebih terang
+  if (l < 25) nl = 40 + R(0, 15);        // dark input → sedikit lebih gelap
+  return [h, ns, nl];
 }
 
-/* ─── PALETTE NAMES ─── */
-var NAMES={
-  complementary:['Dusk & Dawn','Solar Eclipse','Fire & Ice','Bold Contrast','Night Bloom','Vivid Opposite'],
-  analogous:['Sunset Drift','Ocean Breath','Golden Hour','Morning Mist','Warm Horizon','Calm Flow'],
+/* --- 5 slot personalities: vivid, bright, light, muted-dark, near-white/cream --- */
+/* Ini kunci Coolors: setiap warna dalam pallet punya PERAN berbeda */
+function applySlotPersonality(h, s, l, slot, mood) {
+  if (mood === 'pastel') {
+    /* Pastel: semua high-L, low-S, hanya hue yang berbeda */
+    var ps = [R(35,55), R(30,48), R(25,42), R(40,55), R(15,30)];
+    var pl = [R(78,88), R(82,91), R(85,93), R(75,85), R(88,95)];
+    return hslToHex(J(h,15), ps[slot], pl[slot]);
+  }
+  if (mood === 'dark') {
+    var ds = [R(60,85), R(50,70), R(45,65), R(5,15), R(55,80)];
+    var dl = [R(35,50), R(20,35), R(25,40), R(6,14), R(50,62)];
+    return hslToHex(J(h,10), ds[slot], dl[slot]);
+  }
+  if (mood === 'earthy') {
+    /* Earthy: warm hues (red-yellow range 0-60), muted-medium sat */
+    var eh = ((h % 60) + 60) % 60;
+    var ehues = [J(eh,8), J((eh+15)%60,8), J((eh+30)%360,12), J((eh+5)%60,5), J(eh,5)];
+    var es = [R(50,70), R(40,58), R(30,48), R(15,30), R(20,35)];
+    var el = [R(38,52), R(48,62), R(60,74), R(18,30), R(78,88)];
+    return hslToHex(ehues[slot], es[slot], el[slot]);
+  }
+  /* Auto / Vibrant: slot personalities yang bervariasi */
+  var vs = mood==='vibrant'
+    ? [R(78,95), R(70,88), R(60,80), R(30,55), R(10,25)]   /* vibrant: saturasinya lebih tinggi semua */
+    : [R(68,90), R(60,82), R(50,72), R(20,50), R(8,22)];    /* auto */
+  var vl = [R(48,62), R(55,70), R(70,84), R(22,38), R(88,96)];
+  return hslToHex(J(h,8), vs[slot], vl[slot]);
+}
+
+/* --- Hue sets per metode harmoni --- */
+function getHues(baseH, method) {
+  var h = baseH;
+  var j8 = function(x){ return J(x,8); };
+  if (method==='complementary')
+    return [j8(h), j8(h+10), j8((h+180)%360), j8((h+175)%360), j8(h+5)];
+  if (method==='analogous')
+    return [j8(h), j8((h+30)%360), j8((h+60)%360), j8((h+15)%360), j8((h+45)%360)];
+  if (method==='triadic')
+    return [j8(h), j8((h+120)%360), j8((h+240)%360), j8((h+10)%360), j8((h+130)%360)];
+  if (method==='split')
+    return [j8(h), j8((h+150)%360), j8((h+210)%360), j8((h+5)%360), j8((h+155)%360)];
+  if (method==='tetradic')
+    return [j8(h), j8((h+90)%360), j8((h+180)%360), j8((h+270)%360), j8((h+45)%360)];
+  /* golden — random hue steps pakai golden angle ≈137.5° (semua terasa serasi) */
+  var hues = [h];
+  for(var i=1;i<5;i++) hues.push((h + i*137.508)%360);
+  return hues.map(j8);
+}
+
+/* --- Nama pallet --- */
+var NAMES = {
+  complementary:['Dusk & Dawn','Solar Eclipse','Fire & Ice','Vivid Contrast','Polar Push','Bold Opposite'],
+  analogous:['Sunset Drift','Ocean Breath','Golden Hour','Morning Mist','Warm Horizon','Coral Fade','Serene Flow'],
   triadic:['Festival Trio','Primary Rush','Urban Trinity','Retro Play','Neo Triad','Vivid Three'],
-  splitComplementary:['Split Vision','Vivid Balance','Warm Edge','Spectrum Twist','Accent Drop','Dual Flank'],
+  split:['Split Vision','Vivid Balance','Warm Edge','Spectrum Twist','Accent Drop','Dual Flank'],
   tetradic:['Four Seasons','Quad Harmony','Full Spectrum','Grand Tetrad','Color Wheel','Palette Luxe'],
-  pastel:['Cotton Candy','Soft Bloom','Sherbet Dream','Pastel Garden','Cloud Nine','Petal Soft'],
-  dark:['Midnight Luxe','Dark Matter','Velvet Night','Shadow Play','Noir Palette','Obsidian'],
-  earthy:['Desert Sun','Terra Cotta','Mossy Stone','Harvest Field','Clay & Bark','Forest Floor'],
+  golden:['Random Walk','Space Cadets','Cosmic Drift','Free Spirit','Wild Palette','Serendipity'],
+  pastel:['Cotton Candy','Soft Bloom','Sherbet Dream','Pastel Garden','Cloud Nine','Petal Soft','Blush & Sage','Macaroon'],
+  dark:['Midnight Luxe','Dark Matter','Velvet Night','Shadow Play','Noir Palette','Obsidian','Abyss Tone'],
+  earthy:['Desert Sun','Terra Cotta','Mossy Stone','Harvest Field','Clay & Bark','Forest Floor','Muddy Roots','Sahara'],
 };
-function pickName(m){ var a=NAMES[m]||NAMES.analogous; return a[Math.floor(Math.random()*a.length)]; }
-
-/* ─── BUILD PALETTES ─── */
-function generatePalette(hexIn, mood) {
-  var hex='#'+hexIn;
-  var hsl=hexToHsl(hex), h=hsl[0], s=hsl[1], l=hsl[2];
-
-  if (mood==='pastel') {
-    return { palette:[hslToHex(h,Math.min(s,40),85),hslToHex((h+30)%360,Math.min(s,35),88),hslToHex((h+60)%360,Math.min(s,30),90),hslToHex((h+180)%360,Math.min(s,25),83),hslToHex(h,10,96)],
-      name:pickName('pastel'), method:'Pastel', moodLabel:'Soft & Pastel',
-      explanation:'Pallet soft dan dreamy ini cocok untuk branding feminine, aplikasi wellness, atau desain yang ingin terasa hangat dan menenangkan. Saturasi rendah dengan lightness tinggi menciptakan harmoni lembut di mata.' };
-  }
-  if (mood==='dark') {
-    return { palette:[hslToHex(h,Math.min(s*0.8,70),Math.max(l*0.5,15)),hslToHex((h+30)%360,Math.min(s*0.6,50),10),hslToHex((h+180)%360,Math.min(s*0.7,60),Math.max(l*0.6,20)),hslToHex(h,5,8),hslToHex(h,Math.min(s,80),Math.min(l*1.2+10,60))],
-      name:pickName('dark'), method:'Dark Mono', moodLabel:'Dark & Moody',
-      explanation:'Pallet gelap dan dramatis ini ideal untuk luxury brand, gaming, atau desain editorial yang ingin terasa eksklusif. Kontras antara gelap pekat dan aksen terang menciptakan kedalaman visual yang kuat.' };
-  }
-  if (mood==='earthy') {
-    var wh=(h%60+60)%60;
-    return { palette:[hslToHex(wh,Math.min(s*0.9,65),Math.max(l*0.8,30)),hslToHex((wh+20)%360,Math.min(s*0.7,50),55),hslToHex((wh+40)%360,Math.min(s*0.5,40),70),hslToHex(wh,15,20),hslToHex(wh,20,88)],
-      name:pickName('earthy'), method:'Earthy Warm', moodLabel:'Natural & Earthy',
-      explanation:'Pallet hangat dan membumi ini mengingatkan pada alam: kayu, tanah, dan dedaunan kering. Cocok untuk brand organik, cafe artisan, atau produk yang ingin tampil autentik dan dekat dengan alam.' };
-  }
-
-  var bs = mood==='vibrant' ? Math.min(s+20,95) : s;
-  return buildMethod(h, bs, l, pickMethod(h,bs,l));
+var usedNames = {};
+function pickName(method) {
+  if (!usedNames[method]) usedNames[method] = [];
+  var pool = NAMES[method]||NAMES.analogous;
+  var avail = pool.filter(function(n){return usedNames[method].indexOf(n)===-1;});
+  if (!avail.length) { usedNames[method]=[]; avail=pool.slice(); }
+  var pick = avail[Math.floor(Math.random()*avail.length)];
+  usedNames[method].push(pick);
+  return pick;
 }
 
-function pickMethod(h,s,l) {
-  if (s<20||l<18||l>82) return 'analogous';
-  var r=Math.random();
-  if (r<0.25) return 'complementary';
-  if (r<0.50) return 'analogous';
-  if (r<0.65) return 'triadic';
-  if (r<0.82) return 'splitComplementary';
-  return 'tetradic';
-}
+var METHODS = ['complementary','analogous','triadic','split','tetradic','golden'];
+var METHOD_LABELS = {
+  complementary:'Complementary', analogous:'Analogous', triadic:'Triadic',
+  split:'Split-Complementary', tetradic:'Tetradic', golden:'Golden Angle',
+  pastel:'Pastel Harmony', dark:'Dark Mono', earthy:'Earthy Warm'
+};
+var MOOD_LABELS = {
+  complementary:'Bold & Energetic', analogous:'Smooth & Cohesive', triadic:'Playful & Balanced',
+  split:'Sophisticated', tetradic:'Rich & Diverse', golden:'Free Spirit',
+  pastel:'Soft & Pastel', dark:'Dark & Moody', earthy:'Natural & Earthy'
+};
+var EXPLANATIONS = {
+  complementary: 'Harmoni komplementer menempatkan dua warna berseberangan di color wheel untuk kontras maksimal — efektif untuk CTA, poster bold, dan elemen yang perlu menonjol.',
+  analogous: 'Warna-warna berdekatan di color wheel menciptakan transisi mulus dan nyaman di mata. Cocok untuk desain yang ingin terasa tenang, profesional, dan konsisten.',
+  triadic: 'Tiga warna berjarak sama (120°) di color wheel menghasilkan keseimbangan yang kaya dan dinamis. Ideal untuk desain yang ingin terasa ceria tanpa kehilangan harmoni.',
+  split: 'Split-complementary menggunakan warna utama dan dua warna di sisi komplementernya — lebih fleksibel dari komplementer penuh namun tetap menghasilkan kontras yang kuat.',
+  tetradic: 'Empat warna membentuk persegi di color wheel menghasilkan pallet yang paling kaya. Ideal untuk brand dengan identitas visual kompleks dan penuh ekspresi.',
+  golden: 'Menggunakan golden angle (137.5°) untuk hue stepping — teknik yang sama dipakai Coolors untuk generate pallet yang terasa "natural" dan tidak terduga namun tetap serasi.',
+  pastel: 'Saturasi rendah dengan lightness tinggi menciptakan nuansa soft dan dreamy. Cocok untuk branding feminine, wellness, atau desain yang ingin terasa hangat dan menenangkan.',
+  dark: 'Tone gelap dan dramatis dengan aksen terang menciptakan kedalaman visual. Ideal untuk luxury brand, gaming, atau editorial yang ingin tampil eksklusif dan berkarakter kuat.',
+  earthy: 'Tone hangat membumi terinspirasi dari alam — kayu, tanah, dan dedaunan. Cocok untuk brand organik, cafe artisan, atau produk yang ingin tampil autentik.',
+};
 
-function buildMethod(h,s,l,method) {
-  var p, ml, ex;
-  if (method==='complementary') {
-    p=[hslToHex(h,s,l),hslToHex(h,Math.min(s+10,100),Math.max(l-15,10)),hslToHex((h+180)%360,s,l),hslToHex((h+180)%360,Math.min(s+10,100),Math.max(l-20,8)),hslToHex(h,Math.max(s-40,10),Math.min(l+30,95))];
-    ml='Bold & Energetic'; ex='Harmoni komplementer menggunakan dua warna berseberangan di color wheel untuk kontras maksimal. Sangat efektif untuk CTA button, poster bold, atau elemen yang ingin langsung menarik perhatian.';
-  } else if (method==='triadic') {
-    p=[hslToHex(h,s,l),hslToHex((h+120)%360,s,l),hslToHex((h+240)%360,s,l),hslToHex(h,Math.max(s-30,10),Math.min(l+25,92)),hslToHex(h,Math.max(s-50,5),Math.min(l+40,96))];
-    ml='Playful & Balanced'; ex='Harmoni triadic mengambil tiga warna berjarak sama (120°) di color wheel, menghasilkan keseimbangan visual yang kaya. Cocok untuk desain yang ingin terasa ceria, beragam, dan tetap harmonis.';
-  } else if (method==='splitComplementary') {
-    p=[hslToHex(h,s,l),hslToHex((h+150)%360,s,l),hslToHex((h+210)%360,s,l),hslToHex(h,Math.max(s-20,10),Math.max(l-20,10)),hslToHex(h,Math.max(s-50,5),Math.min(l+35,95))];
-    ml='Sophisticated & Dynamic'; ex='Split-complementary menggunakan warna utama dan dua warna di sisi komplementernya — lebih fleksibel dari komplementer penuh namun tetap menghasilkan kontras yang kuat.';
-  } else if (method==='tetradic') {
-    p=[hslToHex(h,s,l),hslToHex((h+90)%360,s,l),hslToHex((h+180)%360,s,l),hslToHex((h+270)%360,s,l),hslToHex(h,Math.max(s-40,8),Math.min(l+30,94))];
-    ml='Rich & Diverse'; ex='Harmoni tetradic menggunakan empat warna membentuk persegi di color wheel. Hasilnya sangat kaya dan bervariasi, ideal untuk brand dengan identitas visual yang kompleks dan penuh ekspresi.';
+function buildOnePalette(baseH, baseS, baseL, method, mood) {
+  /* Step 1: normalize ke vivid zone */
+  var viv = vividize(baseH, baseS, baseL);
+  var h = viv[0], s = viv[1], l = viv[2];
+
+  /* Step 2: ambil hue set sesuai metode */
+  var hues;
+  if (mood==='pastel'||mood==='dark'||mood==='earthy') {
+    /* Mood khusus: pakai analogous hues tapi personality slot yang berbeda */
+    hues = getHues(h, 'analogous');
+    method = mood;
   } else {
-    p=[hslToHex(h,s,l),hslToHex((h+30)%360,Math.max(s-5,0),l),hslToHex((h+60)%360,Math.max(s-10,0),l),hslToHex(h,Math.max(s-30,5),Math.max(l-25,10)),hslToHex(h,Math.max(s-50,5),Math.min(l+35,95))];
-    ml='Smooth & Cohesive'; ex='Harmoni analogous menggunakan warna-warna berdekatan di color wheel, menghasilkan transisi yang mulus dan nyaman di mata. Cocok untuk desain yang ingin terasa tenang, profesional, dan konsisten.';
+    hues = getHues(h, method);
   }
-  return { palette:p, name:pickName(method), method:method.charAt(0).toUpperCase()+method.slice(1), moodLabel:ml, explanation:ex };
+
+  /* Step 3: apply slot personality ke setiap hue */
+  /* Slot order: [vivid anchor, bright, light/tint, dark, near-white] */
+  /* Shuffle slot order sedikit biar tidak monoton */
+  var slots = [0,1,2,3,4];
+  /* Random swap slot 1 dan 2, atau 3 dan 4, untuk variasi */
+  if (Math.random()>0.5) { var tmp=slots[1]; slots[1]=slots[2]; slots[2]=tmp; }
+  if (Math.random()>0.6) { var tmp2=slots[3]; slots[3]=slots[4]; slots[4]=tmp2; }
+
+  var palette = hues.map(function(hh, i) {
+    return applySlotPersonality(hh, s, l, slots[i], mood);
+  });
+
+  /* Step 4: pastikan ada diversity — jika dua warna terlalu mirip, adjust */
+  /* Simple check: slot 0 (vivid) vs slot 3 (dark) harus kontras */
+  var hsl0 = hexToHsl(palette[0]);
+  var hsl3 = hexToHsl(palette[3]);
+  if (Math.abs(hsl0[2]-hsl3[2]) < 25) {
+    /* paksa slot 3 lebih gelap */
+    palette[3] = hslToHex(hues[3], R(20,45), R(15,28));
+  }
+
+  return {
+    palette: palette,
+    method: method,
+    name: pickName(method),
+    moodLabel: MOOD_LABELS[method]||'',
+    explanation: EXPLANATIONS[method]||''
+  };
 }
 
-/* ─── SYNC INPUTS ─── */
+function generateFive(hex, mood) {
+  usedNames = {};
+  var hsl = hexToHsl('#'+hex);
+  var h=hsl[0], s=hsl[1], l=hsl[2];
+  var results = [];
+
+  /* Pilih 5 metode berbeda — pastikan variety */
+  var methods;
+  if (mood==='pastel'||mood==='dark'||mood==='earthy') {
+    methods = [mood,mood,mood,mood,mood]; /* semua pakai mood ini */
+  } else {
+    methods = METHODS.slice().sort(function(){return Math.random()-0.5;});
+  }
+
+  for (var i=0;i<5;i++) {
+    results.push(buildOnePalette(h, s, l, methods[i%methods.length], mood));
+  }
+  return results;
+}
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+var palettes = [];
+var selectedIdx = -1;
+var currentTab = 'comp';
+var currentMood = 'auto';
+var currentHex = 'FF2800';
+
+/* ═══════════════════════════════════
+   INPUTS
+═══════════════════════════════════ */
 var picker=document.getElementById('colorPicker'), hexIn=document.getElementById('hexInput');
-picker.addEventListener('input',function(){ hexIn.value=picker.value.replace('#','').toUpperCase(); });
+picker.addEventListener('input',function(){ hexIn.value=picker.value.replace('#','').toUpperCase(); currentHex=hexIn.value; });
 hexIn.addEventListener('input',function(){
-  var v=hexIn.value.replace(/[^0-9a-fA-F]/g,'').toUpperCase();
-  hexIn.value=v;
+  var v=hexIn.value.replace(/[^0-9a-fA-F]/g,'').toUpperCase(); hexIn.value=v; currentHex=v;
   if(v.length===6) picker.value='#'+v;
 });
-hexIn.addEventListener('keydown',function(e){ if(e.key==='Enter') generate(); });
+hexIn.addEventListener('keydown',function(e){ if(e.key==='Enter') generateAll(); });
 
-function setMood(btn){
-  document.querySelectorAll('.mode-pill').forEach(function(b){b.classList.remove('active');});
-  btn.classList.add('active'); currentMood=btn.dataset.mood;
-}
+document.getElementById('moodPills').addEventListener('click',function(e){
+  if(!e.target.dataset.mood) return;
+  document.querySelectorAll('.mpill').forEach(function(b){b.classList.remove('active');});
+  e.target.classList.add('active'); currentMood=e.target.dataset.mood;
+});
 
-/* ─── GENERATE ─── */
-function generate(){
+/* ═══════════════════════════════════
+   GENERATE & SHUFFLE
+═══════════════════════════════════ */
+function generateAll() {
   var hex=hexIn.value.trim();
-  if(hex.length!==6){ showToast('Masukkan kode HEX 6 karakter'); return; }
+  if(hex.length!==6){showToast('Masukkan HEX 6 karakter');return;}
+  currentHex=hex;
   var btn=document.getElementById('generateBtn');
   btn.classList.add('loading'); btn.textContent='Generating…';
-  document.getElementById('resultArea').classList.add('faded');
   setTimeout(function(){
-    try {
-      var result=generatePalette(hex, currentMood);
-      currentPalette=result.palette; currentName=result.name;
-      applyPalette(result);
-    } catch(e){ showToast('Warna tidak valid, coba lagi'); console.error(e); }
-    btn.classList.remove('loading'); btn.textContent='Generate →';
-    document.getElementById('resultArea').classList.remove('faded');
-  }, 300);
+    palettes=generateFive(hex, currentMood);
+    selectedIdx=-1;
+    renderCards();
+    hideDetail();
+    document.getElementById('shuffleBtn').disabled=false;
+    document.getElementById('actionHint').textContent='Klik pallet untuk pilih & lihat preview';
+    btn.classList.remove('loading'); btn.textContent='Generate 5 pallet →';
+  },280);
 }
 
-function applyPalette(r){
-  currentPalette=r.palette; currentName=r.name;
-  document.getElementById('paletteName').textContent=r.name;
-  document.getElementById('paletteMood').textContent=(r.moodLabel||r.mood||'')+' · '+(r.method||'');
-  document.getElementById('aiExplain').textContent=r.explanation||'';
-  renderSwatches(r.palette);
-  renderComponentPreview(r.palette);
-  renderLandingPreview(r.palette);
-  document.getElementById('saveBtn').textContent='Simpan pallet';
-  document.getElementById('saveBtn').classList.remove('saved-badge');
+function shuffleAll() {
+  if(!currentHex) return;
+  usedNames={};
+  palettes=generateFive(currentHex, currentMood);
+  if(selectedIdx>=0 && palettes[selectedIdx]) showDetail(selectedIdx);
+  else hideDetail();
+  renderCards();
+  showToast('Pallet diacak ulang!');
 }
 
-/* ─── SWATCHES ─── */
-function renderSwatches(p){
-  document.getElementById('swatchesRow').innerHTML=p.map(function(c,i){
-    return '<div class="swatch-block" style="background:'+c+'" onclick="copyColor(\''+c+'\','+i+')">'
-      +'<span class="swatch-hex" style="color:'+getTextColor(c)+'">'+c+'</span>'
-      +'<div class="copy-flash" id="cf'+i+'">Disalin!</div></div>';
+/* ═══════════════════════════════════
+   RENDER CARDS
+═══════════════════════════════════ */
+function renderCards() {
+  var grid=document.getElementById('palettesGrid');
+  if(!palettes.length){
+    grid.innerHTML='<div class="empty-state"><p>Masukkan warna HEX di atas<br>lalu klik <strong>Generate 5 pallet</strong> untuk mulai.</p></div>';
+    return;
+  }
+  grid.innerHTML=palettes.map(function(p,i){
+    var isSel = i===selectedIdx;
+    var isSaved = isPaletteSaved(p.name);
+    var swatches=p.palette.map(function(c,si){
+      return '<div class="swatch" style="background:'+c+'" onclick="swatchClick(event,\''+c+'\','+i+','+si+')">'
+        +'<span class="swatch-hex" style="color:'+getTextColor(c)+'">'+c+'</span>'
+        +'<div class="swatch-copy-flash" id="cf'+i+'_'+si+'">Disalin!</div></div>';
+    }).join('');
+    return '<div class="pcard'+(isSel?' selected':'')+'" id="pcard'+i+'" onclick="selectCard('+i+')">'
+      +'<div class="pcard-top">'+swatches+'</div>'
+      +'<div class="pcard-bottom">'
+      +'<div class="pcard-info">'
+      +'<div class="pcard-name">'+p.name+'</div>'
+      +'<div class="pcard-meta">'+p.moodLabel+' &middot; '+METHOD_LABELS[p.method]+'</div>'
+      +'</div>'
+      +'<div class="pcard-actions">'
+      +'<button class="pcard-copy-btn" onclick="quickCopyHex(event,'+i+')">Copy HEX</button>'
+      +'<button class="pcard-select-btn" onclick="selectCard('+i+')">'+( isSel ? '✓ Dipilih' : 'Pilih')+'</button>'
+      +'<button class="pcard-save-btn'+(isSaved?' saved':'')+'" onclick="quickSave(event,'+i+')">'+(isSaved?'✓ Tersimpan':'Simpan')+'</button>'
+      +'</div>'
+      +'</div>'
+      +'</div>';
   }).join('');
 }
 
-function copyColor(hex,i){
-  navigator.clipboard.writeText(hex).catch(function(){});
-  var el=document.getElementById('cf'+i);
-  el.classList.add('show'); setTimeout(function(){el.classList.remove('show');},900);
+/* ═══════════════════════════════════
+   SELECT & DETAIL
+═══════════════════════════════════ */
+function selectCard(i) {
+  if(selectedIdx===i){ selectedIdx=-1; hideDetail(); renderCards(); return; }
+  selectedIdx=i;
+  renderCards();
+  showDetail(i);
+  // scroll to detail
+  setTimeout(function(){
+    var el=document.getElementById('selectedDetail');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },80);
 }
 
-/* ─── COMPONENT PREVIEW ─── */
-function renderComponentPreview(p){
+function showDetail(i) {
+  var p=palettes[i];
+  if(!p) return;
+  document.getElementById('selectedDetail').classList.remove('hidden');
+  document.getElementById('sdName').textContent=p.name;
+  document.getElementById('sdMeta').textContent=p.moodLabel+' · '+METHOD_LABELS[p.method];
+  document.getElementById('sdExplain').textContent=p.explanation;
+  var isSaved=isPaletteSaved(p.name);
+  var sb=document.getElementById('sdSaveBtn');
+  sb.textContent=isSaved?'✓ Tersimpan':'Simpan pallet';
+  sb.className='sd-action-btn sd-save-btn'+(isSaved?' saved':'');
+  renderDetailPreview(p.palette);
+}
+
+function hideDetail() {
+  document.getElementById('selectedDetail').classList.add('hidden');
+}
+
+function switchTab(tab) {
+  currentTab=tab;
+  document.getElementById('tabComp').classList.toggle('active',tab==='comp');
+  document.getElementById('tabLand').classList.toggle('active',tab==='land');
+  if(selectedIdx>=0) renderDetailPreview(palettes[selectedIdx].palette);
+}
+
+function renderDetailPreview(pal) {
+  var el=document.getElementById('sdPreview');
+  if(currentTab==='comp') el.innerHTML=buildComponentMockup(pal);
+  else el.innerHTML=buildLandingMockup(pal, palettes[selectedIdx]?palettes[selectedIdx].name:'Brand');
+}
+
+/* ═══════════════════════════════════
+   MOCKUPS
+═══════════════════════════════════ */
+function buildComponentMockup(p) {
   var c1=p[0],c2=p[1],c3=p[2],c4=p[3],c5=p[4];
-  var t1=getTextColor(c1),t2=getTextColor(c2),t3=getTextColor(c3),t4=getTextColor(c4),t5=getTextColor(c5);
-  document.getElementById('previewComponents').innerHTML=
-    '<div class="mockup-components" style="background:'+c5+'">'
-    +'<div><div class="mc-section-title" style="color:'+c4+'">Navigation</div>'
-    +'<div class="mc-nav" style="background:'+c4+'"><span class="mc-nav-logo" style="color:'+t4+'">Brand</span>'
-    +'<span class="mc-nav-link" style="color:'+t4+'">Home</span><span class="mc-nav-link" style="color:'+t4+'">About</span>'
-    +'<span class="mc-nav-link" style="color:'+t4+'">Work</span><span style="flex:1"></span>'
-    +'<span class="mc-btn" style="background:'+c1+';color:'+t1+';padding:5px 12px;font-size:11px">Contact</span></div></div>'
-    +'<div><div class="mc-section-title" style="color:'+c4+'">Buttons</div>'
-    +'<div class="mc-buttons">'
+  var t1=getTextColor(c1),t2=getTextColor(c2),t3=getTextColor(c3),t4=getTextColor(c4);
+  return '<div class="mc" style="background:'+c5+'">'
+    +'<div><div class="mc-lbl" style="color:'+c4+'">Buttons</div><div class="mc-row">'
     +'<button class="mc-btn" style="background:'+c1+';color:'+t1+'">Primary</button>'
     +'<button class="mc-btn" style="background:'+c2+';color:'+t2+'">Secondary</button>'
     +'<button class="mc-btn" style="background:transparent;color:'+c1+';border:1.5px solid '+c1+'">Outline</button>'
     +'<button class="mc-btn" style="background:'+c3+';color:'+t3+'">Accent</button>'
     +'</div></div>'
-    +'<div><div class="mc-section-title" style="color:'+c4+'">Badges</div>'
-    +'<div class="mc-badges">'
+    +'<div><div class="mc-lbl" style="color:'+c4+'">Badges</div><div class="mc-row">'
     +'<span class="mc-badge" style="background:'+c1+';color:'+t1+'">New</span>'
     +'<span class="mc-badge" style="background:'+c2+';color:'+t2+'">Featured</span>'
     +'<span class="mc-badge" style="background:'+c3+';color:'+t3+'">Sale</span>'
     +'<span class="mc-badge" style="background:'+c4+';color:'+t4+'">Premium</span>'
     +'<span class="mc-badge" style="border:1.5px solid '+c1+';color:'+c1+';background:transparent">Tag</span>'
     +'</div></div>'
-    +'<div><div class="mc-section-title" style="color:'+c4+'">Cards</div>'
+    +'<div><div class="mc-lbl" style="color:'+c4+'">Cards</div>'
     +'<div class="mc-cards">'
-    +'<div class="mc-card" style="background:'+c1+'"><div class="mc-card-label" style="color:'+t1+'">Revenue</div><div class="mc-card-val" style="color:'+t1+'">Rp 4,2M</div></div>'
-    +'<div class="mc-card" style="background:'+c4+'"><div class="mc-card-label" style="color:'+t4+'">Users</div><div class="mc-card-val" style="color:'+t4+'">1.842</div></div>'
-    +'<div class="mc-card" style="background:'+c2+'"><div class="mc-card-label" style="color:'+t2+'">Growth</div><div class="mc-card-val" style="color:'+t2+'">+24%</div></div>'
-    +'</div></div>'
-    +'<div><div class="mc-section-title" style="color:'+c4+'">Form</div>'
-    +'<div class="mc-input-row">'
-    +'<input class="mc-input" value="user@example.com" readonly style="border-color:'+c1+';color:#333;background:#fff" />'
-    +'<button class="mc-btn" style="background:'+c1+';color:'+t1+'">Subscribe</button>'
+    +'<div class="mc-card" style="background:'+c1+'"><div class="mc-card-l" style="color:'+t1+'">Revenue</div><div class="mc-card-v" style="color:'+t1+'">Rp 4,2M</div></div>'
+    +'<div class="mc-card" style="background:'+c4+'"><div class="mc-card-l" style="color:'+t4+'">Users</div><div class="mc-card-v" style="color:'+t4+'">1.842</div></div>'
+    +'<div class="mc-card" style="background:'+c2+'"><div class="mc-card-l" style="color:'+t2+'">Growth</div><div class="mc-card-v" style="color:'+t2+'">+24%</div></div>'
     +'</div></div>'
     +'</div>';
 }
 
-/* ─── LANDING PREVIEW ─── */
-function renderLandingPreview(p){
+function buildLandingMockup(p, name) {
   var c1=p[0],c2=p[1],c3=p[2],c4=p[3],c5=p[4];
-  var t1=getTextColor(c1), t4=getTextColor(c4);
-  document.getElementById('previewLanding').innerHTML=
-    '<div class="mockup-landing">'
-    +'<div class="ml-nav" style="background:'+c5+'">'
-    +'<span class="ml-logo" style="color:'+c4+'">'+currentName+'</span>'
-    +'<div class="ml-links"><span class="ml-link">Features</span><span class="ml-link">Pricing</span>'
-    +'<span class="ml-link" style="color:'+c1+';font-weight:500">Get started</span></div></div>'
+  var t1=getTextColor(c1),t4=getTextColor(c4);
+  return '<div class="ml">'
+    +'<div class="ml-nav" style="background:'+c5+'"><span class="ml-logo" style="color:'+c4+'">'+name+'</span>'
+    +'<div class="ml-links"><span class="ml-lnk">Features</span><span class="ml-lnk">Pricing</span>'
+    +'<span class="ml-lnk" style="color:'+c1+';font-weight:500">Get started</span></div></div>'
     +'<div class="ml-hero" style="background:'+c5+'">'
-    +'<div class="ml-pill" style="background:'+lighten(c1)+';color:'+c1+'">New palette ready</div>'
+    +'<div class="ml-pill" style="background:'+lightenHex(c1)+';color:'+c1+'">New palette ready</div>'
     +'<div class="ml-h1" style="color:'+c4+'">Design tanpa batas<br>dengan warna yang pas.</div>'
-    +'<div class="ml-sub">Temukan kombinasi warna sempurna untuk brand, produk, atau karya senimu dalam hitungan detik.</div>'
-    +'<div class="ml-btns">'
-    +'<button class="ml-btn" style="background:'+c1+';color:'+t1+'">Mulai gratis</button>'
-    +'<button class="ml-btn" style="background:transparent;color:'+c4+';border:1.5px solid '+c4+'">Lihat contoh</button>'
-    +'</div></div>'
-    +'<div class="ml-features">'
-    +'<div class="ml-feat" style="background:'+c5+'"><div class="ml-feat-dot" style="background:'+c1+'"></div><div class="ml-feat-title">Smart Algorithm</div><div class="ml-feat-desc">Generate pallet dari teori warna secara instan dan akurat.</div></div>'
-    +'<div class="ml-feat" style="background:'+c5+'"><div class="ml-feat-dot" style="background:'+c2+'"></div><div class="ml-feat-title">Export Instan</div><div class="ml-feat-desc">Salin CSS, HEX, atau download PNG langsung tanpa ribet.</div></div>'
-    +'<div class="ml-feat" style="background:'+c5+'"><div class="ml-feat-dot" style="background:'+c3+'"></div><div class="ml-feat-title">Simpan Favorit</div><div class="ml-feat-desc">Koleksi pallet terbaikmu tersimpan otomatis di browser.</div></div>'
+    +'<div class="ml-sub">Temukan kombinasi warna sempurna untuk brand, produk, atau karya senimu.</div>'
+    +'<div class="ml-btns"><button class="ml-btn" style="background:'+c1+';color:'+t1+'">Mulai gratis</button>'
+    +'<button class="ml-btn" style="background:transparent;color:'+c4+';border:1.5px solid '+c4+'">Lihat contoh</button></div></div>'
+    +'<div class="ml-feats">'
+    +'<div class="ml-feat" style="background:'+c5+'"><div class="ml-dot" style="background:'+c1+'"></div><div class="ml-ft">Algorithm</div><div class="ml-fd">Generate dari teori warna secara instan.</div></div>'
+    +'<div class="ml-feat" style="background:'+c5+'"><div class="ml-dot" style="background:'+c2+'"></div><div class="ml-ft">Export</div><div class="ml-fd">Salin CSS, HEX, atau download PNG.</div></div>'
+    +'<div class="ml-feat" style="background:'+c5+'"><div class="ml-dot" style="background:'+c3+'"></div><div class="ml-ft">Simpan</div><div class="ml-fd">Koleksimu tersimpan di browser.</div></div>'
     +'</div></div>';
 }
 
-/* ─── PREVIEW SWITCH ─── */
-function switchPreview(mode){
-  currentPreview=mode;
-  document.getElementById('previewComponents').style.display=mode==='components'?'':'none';
-  document.getElementById('previewLanding').style.display=mode==='landing'?'':'none';
-  document.getElementById('btnComp').classList.toggle('active',mode==='components');
-  document.getElementById('btnLand').classList.toggle('active',mode==='landing');
+/* ═══════════════════════════════════
+   QUICK ACTIONS on cards
+═══════════════════════════════════ */
+function swatchClick(e,hex,pi,si) {
+  e.stopPropagation();
+  navigator.clipboard.writeText(hex).catch(function(){});
+  var el=document.getElementById('cf'+pi+'_'+si);
+  if(el){el.classList.add('show');setTimeout(function(){el.classList.remove('show');},800);}
 }
 
-/* ─── ACTIONS ─── */
-function copyCss(){
-  var vars=currentPalette.map(function(c,i){return '  --color-'+(i+1)+': '+c+';';}).join('\n');
+function quickCopyHex(e,i) {
+  e.stopPropagation();
+  var p=palettes[i]; if(!p) return;
+  navigator.clipboard.writeText(p.palette.join('  ')).catch(function(){});
+  showToast('HEX "'+p.name+'" disalin!');
+}
+
+function quickSave(e,i) {
+  e.stopPropagation();
+  var p=palettes[i]; if(!p) return;
+  if(isPaletteSaved(p.name)){showToast('Sudah tersimpan');return;}
+  saveToDB(p);
+  renderCards();
+  renderSaved();
+  showToast('"'+p.name+'" disimpan!');
+}
+
+/* ═══════════════════════════════════
+   DETAIL ACTIONS
+═══════════════════════════════════ */
+function sdCopyCss() {
+  if(selectedIdx<0) return;
+  var p=palettes[selectedIdx];
+  var vars=p.palette.map(function(c,i){return '  --color-'+(i+1)+': '+c+';';}).join('\n');
   navigator.clipboard.writeText(':root {\n'+vars+'\n}').catch(function(){});
   showToast('CSS variables disalin!');
 }
-function copyHexAll(){
-  navigator.clipboard.writeText(currentPalette.join('   ')).catch(function(){});
+function sdCopyHex() {
+  if(selectedIdx<0) return;
+  navigator.clipboard.writeText(palettes[selectedIdx].palette.join('  ')).catch(function(){});
   showToast('Semua HEX disalin!');
 }
-function exportPng(){
-  var canvas=document.getElementById('exportCanvas'), W=1000, H=400, SW=W/currentPalette.length;
+function sdExportPng() {
+  if(selectedIdx<0) return;
+  var p=palettes[selectedIdx], canvas=document.getElementById('exportCanvas');
+  var W=1000, H=360, SW=W/p.palette.length;
   canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext('2d');
-  currentPalette.forEach(function(c,i){
-    ctx.fillStyle=c; ctx.fillRect(i*SW,0,SW,H-60);
-    ctx.fillStyle=getTextColor(c); ctx.font='13px monospace'; ctx.textAlign='center';
-    ctx.fillText(c.toUpperCase(), i*SW+SW/2, H-32);
+  p.palette.forEach(function(c,i){
+    ctx.fillStyle=c; ctx.fillRect(i*SW,0,SW,H-56);
+    ctx.fillStyle=getTextColor(c); ctx.font='12px monospace'; ctx.textAlign='center';
+    ctx.fillText(c.toUpperCase(), i*SW+SW/2, H-66);
   });
-  ctx.fillStyle='#111'; ctx.fillRect(0,H-60,W,60);
-  ctx.fillStyle='#eee'; ctx.font='500 15px sans-serif'; ctx.textAlign='left';
-  ctx.fillText(currentName, 20, H-20);
-  ctx.fillStyle='#555'; ctx.font='12px sans-serif'; ctx.textAlign='right';
-  ctx.fillText('paletto · dino-dino studio', W-20, H-20);
+  ctx.fillStyle='#111'; ctx.fillRect(0,H-56,W,56);
+  ctx.fillStyle='#eee'; ctx.font='500 14px sans-serif'; ctx.textAlign='left'; ctx.fillText(p.name,18,H-18);
+  ctx.fillStyle='#555'; ctx.font='11px sans-serif'; ctx.textAlign='right'; ctx.fillText('paletto · dino-dino studio',W-18,H-18);
   var a=document.createElement('a');
-  a.download=currentName.replace(/\s+/g,'-').toLowerCase()+'.png';
-  a.href=canvas.toDataURL(); a.click();
+  a.download=p.name.replace(/\s+/g,'-').toLowerCase()+'.png'; a.href=canvas.toDataURL(); a.click();
   showToast('PNG didownload!');
 }
-function savePalette(){
-  var saved=getSaved();
-  if(saved.find(function(s){return s.name===currentName;})){ showToast('Pallet sudah tersimpan'); return; }
-  saved.unshift({name:currentName,palette:currentPalette.slice()});
-  localStorage.setItem('paletto_saved',JSON.stringify(saved.slice(0,20)));
-  document.getElementById('saveBtn').textContent='✓ Tersimpan';
-  document.getElementById('saveBtn').classList.add('saved-badge');
-  renderSaved(); showToast('Pallet disimpan!');
+function sdSave() {
+  if(selectedIdx<0) return;
+  var p=palettes[selectedIdx];
+  if(isPaletteSaved(p.name)){showToast('Sudah tersimpan');return;}
+  saveToDB(p);
+  var sb=document.getElementById('sdSaveBtn');
+  sb.textContent='✓ Tersimpan'; sb.className='sd-action-btn sd-save-btn saved';
+  renderCards(); renderSaved();
+  showToast('"'+p.name+'" disimpan!');
 }
-function getSaved(){ try{return JSON.parse(localStorage.getItem('paletto_saved')||'[]');}catch{return[];} }
+
+/* ═══════════════════════════════════
+   STORAGE
+═══════════════════════════════════ */
+function getSaved(){try{return JSON.parse(localStorage.getItem('paletto_v3')||'[]');}catch{return[];}}
+function isPaletteSaved(name){return getSaved().some(function(s){return s.name===name;});}
+function saveToDB(p){
+  var saved=getSaved();
+  saved.unshift({name:p.name,palette:p.palette.slice(),method:p.method,moodLabel:p.moodLabel});
+  localStorage.setItem('paletto_v3',JSON.stringify(saved.slice(0,30)));
+  updateSavedBadge();
+}
+function deleteSaved(e,name){
+  e.stopPropagation();
+  var saved=getSaved().filter(function(s){return s.name!==name;});
+  localStorage.setItem('paletto_v3',JSON.stringify(saved));
+  updateSavedBadge(); renderSaved(); showToast('Pallet dihapus');
+}
+function updateSavedBadge(){
+  var n=getSaved().length;
+  document.getElementById('savedCountBadge').textContent=n+' tersimpan';
+}
 function renderSaved(){
   var saved=getSaved(), grid=document.getElementById('savedGrid');
-  if(!saved.length){ grid.innerHTML='<div class="empty-saved">Belum ada pallet tersimpan.<br>Generate dan simpan pallet favoritmu!</div>'; return; }
-  grid.innerHTML=saved.map(function(s,i){
-    return '<div class="saved-item" onclick="loadSaved('+i+')">'
-      +'<div class="saved-item-swatches">'+s.palette.map(function(c){return '<div class="saved-item-swatch" style="background:'+c+'"></div>';}).join('')+'</div>'
-      +'<span class="saved-item-name">'+s.name+'</span>'
-      +'<button class="saved-item-del" onclick="deleteSaved(event,'+i+')">Hapus</button>'
+  if(!saved.length){grid.innerHTML='<div class="saved-empty">Belum ada pallet tersimpan.<br>Generate lalu klik <strong>Simpan</strong> di pallet favoritmu.</div>';return;}
+  grid.innerHTML=saved.map(function(s){
+    return '<div class="saved-item" onclick="loadSaved(\''+s.name+'\',\''+JSON.stringify(s.palette).replace(/"/g,'&quot;')+'\')">'
+      +'<div class="saved-swatches">'+s.palette.map(function(c){return '<div class="saved-sw" style="background:'+c+'"></div>';}).join('')+'</div>'
+      +'<span class="saved-name">'+s.name+'</span>'
+      +'<button class="saved-del" onclick="deleteSaved(event,\''+s.name+'\')">Hapus</button>'
       +'</div>';
   }).join('');
 }
-function loadSaved(i){
-  var s=getSaved()[i]; if(!s) return;
-  currentPalette=s.palette; currentName=s.name;
-  applyPalette({palette:s.palette,name:s.name,method:'Saved',moodLabel:'Saved',explanation:'Pallet dari koleksi tersimpan.'});
+function loadSaved(name,paletteJson){
+  try {
+    var pal=JSON.parse(paletteJson.replace(/&quot;/g,'"'));
+    var saved=getSaved().find(function(s){return s.name===name;});
+    palettes=[{palette:pal,name:name,method:saved?saved.method:'analogous',moodLabel:saved?saved.moodLabel:'Saved',explanation:'Pallet dari koleksi tersimpan.'}];
+    selectedIdx=0; renderCards(); showDetail(0);
+    window.scrollTo({top:0,behavior:'smooth'});
+    document.getElementById('shuffleBtn').disabled=false;
+  } catch(e){}
 }
-function deleteSaved(e,i){
-  e.stopPropagation();
-  var saved=getSaved(); saved.splice(i,1);
-  localStorage.setItem('paletto_saved',JSON.stringify(saved));
-  renderSaved(); showToast('Pallet dihapus');
-}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
 function showToast(msg){
-  var t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
   setTimeout(function(){t.classList.remove('show');},2000);
 }
 
-/* ─── INIT ─── */
-renderSwatches(currentPalette);
-renderComponentPreview(currentPalette);
-renderLandingPreview(currentPalette);
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
 renderSaved();
+updateSavedBadge();
 </script>
 </body>
 </html>
